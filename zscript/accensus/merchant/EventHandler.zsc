@@ -643,14 +643,43 @@ class MerchantHandler : HDCoreEventHandler {
 						// Set the current Store Type
 						OpenedStore[e.Player] = store.type;
 
-						// If it's the current player who sent the event, open the store.
-						if (e.Player == consoleplayer) Menu.SetMenu('MerchantShopMenu');
+						// Send the UI event to open the store.
+						SendInterfaceEvent(e.Player, e.name);
 						break;
 					}
 					default:
 						break;
 				}
 
+				break;
+			}
+		}
+	}
+
+	override void InterfaceProcess(ConsoleEvent e) {
+		name eventName = e.name;
+		switch (eventName) {
+			default: {
+				Array<string> splitNames;
+				e.name.Split(splitNames, ":");
+
+				name parsedName = splitNames[0];
+				switch (parsedName) {
+					case 'HDM_OpenMenu': {
+						name storeType = splitNames[1];
+						MerchantStore store = getStore(storeType);
+
+						// If no matching store was found by the given type, report the message to the player & quit.
+						if (!store) {
+							HDCore.Log('Merchant.MerchantHandler', LOGGING_INFO, "Unknown Store Type: '"..storeType.."'");
+							break;
+						}
+
+						// open the store.
+						Menu.SetMenu('MerchantShopMenu');
+						break;
+					}
+				}
 				break;
 			}
 		}
