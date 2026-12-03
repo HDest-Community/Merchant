@@ -647,6 +647,39 @@ class MerchantHandler : HDCoreEventHandler {
 						SendInterfaceEvent(e.Player, e.name);
 						break;
 					}
+					case 'HDM_SummonMerchant': {
+
+						// Only allow this command manually from the console for debugging purposes.
+						// If this NetEvent was not done manually, report the message to the player & quit.
+						if (!e.isManual) {
+							HDCore.Log('Merchant.MerchantHandler', LOGGING_WARN, "Command 'HDM_SummonMerchant' must be performed manually.");
+							break;
+						}
+
+						name storeType = splitNames[1];
+						MerchantStore store = getStore(storeType);
+
+						// If no matching store was found by the given type, report the message to the player & quit.
+						if (!store) {
+							HDCore.Log('Merchant.MerchantHandler', LOGGING_INFO, "Unknown Store Type: '"..storeType.."'");
+							break;
+						}
+
+						// Summon a new HDMerchant and set its store to the given type
+						HDMerchant newMerchant;
+						let ltHandler = HDCoreLineTraceHandler(EventHandler.find('HDCoreLineTraceHandler'));
+						if (ltHandler && ltHandler.data[e.Player]) {
+							newMerchant = HDMerchant(Actor.spawn('HDMerchant', ltHandler.data[e.Player].hitLocation));
+						}
+						
+						// If no merchant was spawned, report the message to the player & quit.
+						if (!newMerchant) {
+							HDCore.Log('Merchant.MerchantHandler', LOGGING_WARN, "Merchant failed to spawn!");
+							break;
+						}
+
+						newMerchant.storeType = storeType;
+					}
 					default:
 						break;
 				}
