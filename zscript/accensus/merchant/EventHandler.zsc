@@ -515,7 +515,7 @@ class MerchantHandler : HDCoreEventHandler {
 
 				break;
 			}
-			case 'HDMPlaceBet': {
+			case 'HDM_PlaceBet': {
 				PlaceBet(CardPlayers[PlayerIndex], e.Args[0]);
 
 				break;
