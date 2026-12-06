@@ -504,6 +504,9 @@ class MerchantHandler : HDCoreEventHandler {
 
 	override void NetworkProcess(ConsoleEvent e) {
 
+        // If the event name indicates an event we can't handle, quit.
+        if (e.name.makeUpper().left(4) != "HDM_") return;
+
 		// If the player invoking the process has no PlayerPawn, quit.
 		let plr = players[e.Player].mo;
 		if (!plr) return;
